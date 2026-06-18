@@ -52,8 +52,8 @@ public abstract class BaseHandler {
     @SuppressWarnings("unchecked")
     protected String toJson(Object value) {
         if (value == null) return "null";
-        if (value instanceof String) {
-            return quote((String) value);
+        if (value instanceof String string) {
+            return quote(string);
         }
         if (value instanceof Number || value instanceof Boolean) return value.toString();
         if (value instanceof Map) {

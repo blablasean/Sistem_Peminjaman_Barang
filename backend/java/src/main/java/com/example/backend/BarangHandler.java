@@ -16,7 +16,6 @@ public class BarangHandler extends BaseHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
         String id = null;
         if (path.startsWith("/api/barang/") && path.length() > "/api/barang/".length()) {
