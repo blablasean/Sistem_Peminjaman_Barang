@@ -3,7 +3,7 @@ package com.example.backend;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class Barang implements Printable {
+public abstract class Barang {
     private final String idBarang;
     private final String namaBarang;
     private final String merk;
@@ -85,16 +85,5 @@ public abstract class Barang implements Printable {
         map.put("image_url", imageData != null && !imageData.isBlank() ? imageData : imageUrl);
         map.put("image_data", imageData);
         return map;
-    }
-
-    @Override
-    public String printInfo() {
-        return printDetails();
-    }
-
-    @Override
-    public String printDetails() {
-        return String.format("%s[idBarang=%s, namaBarang=%s, merk=%s, hargaSewa=%.2f, statusPeminjaman=%s]",
-                getCategory(), idBarang, namaBarang, merk, hargaSewa, statusPeminjaman);
     }
 }

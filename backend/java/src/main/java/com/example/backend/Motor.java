@@ -42,14 +42,4 @@ public class Motor extends Barang {
         map.put("tipe", tipe);
         return map;
     }
-
-    @Override
-    public String printInfo() {
-        return String.format("%s, cc=%d, tipe=%s", super.printDetails(), cc, tipe);
-    }
-
-    @Override
-    public String printDetails() {
-        return printInfo();
-    }
 }

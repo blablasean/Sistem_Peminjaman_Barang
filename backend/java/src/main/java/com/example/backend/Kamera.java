@@ -42,14 +42,4 @@ public class Kamera extends Barang {
         map.put("resolusi", resolusi);
         return map;
     }
-
-    @Override
-    public String printInfo() {
-        return String.format("%s, megapixel=%.1f, resolusi=%s", super.printDetails(), megapixel, resolusi);
-    }
-
-    @Override
-    public String printDetails() {
-        return printInfo();
-    }
 }
