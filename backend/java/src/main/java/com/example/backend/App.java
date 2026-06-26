@@ -22,25 +22,37 @@ public class App {
         TransaksiService transaksiService = new TransaksiService(transaksiDAO, barangDAO);
 
         db.initSchema();
-        DataSeeder.seedData(userDAO, barangService);
+        seedData(db); // Menggunakan seedData internal agar konsisten dengan file ini
 
         HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
         
-        AuthHandler authHandler = new AuthHandler(userDAO);
-        BarangHandler barangHandler = new BarangHandler(barangService);
-        TransaksiHandler transaksiHandler = new TransaksiHandler(transaksiService);
-
-        server.createContext("/api/login", authHandler);
-        server.createContext("/api/register", authHandler);
-        server.createContext("/api/barang", barangHandler);
-        server.createContext("/api/peminjaman", transaksiHandler);
-        server.createContext("/api/riwayat", transaksiHandler);
-
-        server.createContext("/", new StaticHandler(WEB_ROOT));
+        server.createContext("/api/login", exchange -> handleLogin(exchange, db));
+        server.createContext("/api/register", exchange -> handleRegister(exchange, db));
+        server.createContext("/api/barang", exchange -> handleBarang(exchange, db));
+        server.createContext("/api/peminjaman", exchange -> handlePeminjaman(exchange, db));
+        server.createContext("/api/riwayat", exchange -> handleRiwayat(exchange, db));
+        server.createContext("/", App::handleStatic);
         server.setExecutor(Executors.newCachedThreadPool());
         server.start();
 
         System.out.printf("Server backend berjalan di http://localhost:%d/ (root web: %s)%n", PORT, WEB_ROOT);
+    }
+
+    private static void seedData(DatabaseHelper db) throws SQLException {
+        if (db.getUserByEmail("admin@toko.com") == null) {
+            System.out.println("Melakukan seeding data awal...");
+            db.insertUser("u1", "Mahasiswa Instansi", "user@instansi.com", "Mahasiswa", "12345678");
+            db.insertUser("u2", "Admin Toko", "admin@toko.com", "Admin", "admin123");
+            
+            Kamera kamera = new Kamera("b1", "Kamera Sony A7III", "Sony", 350000, "Tersedia", 24.2, "4K");
+            kamera.setImageUrl("https://via.placeholder.com/400x300?text=Kamera");
+            
+            Motor motor = new Motor("b2", "Yamaha NMAX 155", "Yamaha", 150000, "Tersedia", 155, "Matic");
+            motor.setImageUrl("https://via.placeholder.com/400x300?text=Motor");
+
+            db.insertBarang(kamera.getId(), kamera.getNama(), kamera.getMerk(), kamera.getStatusPeminjaman(), kamera.getCategory(), kamera.getHarga(), kamera.getImageUrl(), kamera.getImageData(), 0, null, kamera.getMegapixel(), kamera.getResolusi());
+            db.insertBarang(motor.getId(), motor.getNama(), motor.getMerk(), motor.getStatusPeminjaman(), motor.getCategory(), motor.getHarga(), motor.getImageUrl(), motor.getImageData(), motor.getCc(), motor.getTipe(), 0.0, null);
+        }
     }
 
     private static Path locateWebRoot() {
